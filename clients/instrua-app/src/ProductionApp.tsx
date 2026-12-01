@@ -272,7 +272,7 @@ export default function ProductionApp() {
                 </div>)}
               </div>}
               <button type="button" className={tab==="configuracoes"?"selected real-settings-trigger":"real-settings-trigger"} onClick={()=>{setTab("configuracoes");clearMessages();}} aria-current={tab==="configuracoes"?"page":undefined}><span className="real-tab-symbol" aria-hidden="true">⚙</span><span>Configurações</span></button>
-              <p className="real-sidebar-footnote">🌿 Menos confusão, mais tempo pra você.</p>
+              <button type="button" className="real-totem-link" onClick={()=>navigate("/totem")}><span aria-hidden="true">▦</span> Totem QR</button><p className="real-sidebar-footnote">🌿 Menos confusão, mais tempo pra você.</p>
             </nav>
             <div className="real-workspace-main">
           {loading&&<p role="status">Sincronizando com o servidor...</p>}
@@ -325,7 +325,7 @@ export default function ProductionApp() {
             ["inicio","⌂","Início"],["agenda","▦","Agendamentos"],["buscar","⌕","Encontrar"],
             ["oportunidades","✧","Oportunidades"],["eventos","▤","Eventos"],["comunidade","♡","Social"],
             ["calendario","◷","Calendário"],["convites","♧","Convites"],["modulos","✳","Módulos"],
-            ["configuracoes","⚙","Ajustes"],["minha-vez","✓","Minha vez"]
+            ["configuracoes","⚙","Ajustes"],["minha-vez","✓","Minha vez"],["minha-vez","✓","Minha vez"]
           ] as [typeof patientArea,string,string][]).map(([key,icon,label])=>
             <button key={key} type="button" className={patientArea===key?"active":""} aria-current={patientArea===key?"page":undefined}
               onClick={()=>{setPatientArea(key);clearMessages();window.location.hash="#/app/"+key;}}>
@@ -384,8 +384,10 @@ export default function ProductionApp() {
 }
 
 function MyTurn({appointments,busy,onCheckIn}:{appointments:Appointment[];busy:boolean;onCheckIn:(id:string)=>void}){
- const current=appointments.filter(a=>a.status==="SCHEDULED"||a.status==="CONFIRMED").sort((a,b)=>a.startsAt.localeCompare(b.startsAt))[0];
- return <section className="real-panel my-turn"><p className="real-eyebrow">ACOMPANHAMENTO SIMPLES</p><h1>Minha vez</h1><p>Confirme sua chegada. A recepção vai chamar você quando estiver pronta.</p>{!current?<p className="real-empty">Você não tem um atendimento próximo.</p>:<article className="real-booking"><h2>{current.serviceName}</h2><p>{when(current.startsAt)} · {current.employeeName||"Profissional a confirmar"}</p>{current.checkedInAt?<p role="status" className="my-turn-confirmed">✓ Chegada confirmada. Aguarde a chamada da recepção.</p>:<button type="button" className="real-primary" disabled={busy} onClick={()=>onCheckIn(current.id)}>Confirmar minha chegada</button>}</article>}<button type="button" className="real-secondary" onClick={()=>{window.location.hash="#/app/agenda";window.dispatchEvent(new HashChangeEvent("hashchange"));}}>Ver meus agendamentos</button></section>;
+ const now=Date.now();
+ const current=appointments.filter(a=>(a.status==="SCHEDULED"||a.status==="CONFIRMED")&&new Date(a.endsAt).getTime()+2*60*60*1000>=now).sort((a,b)=>a.startsAt.localeCompare(b.startsAt))[0];
+ const checkInOpen=!!current&&now>=new Date(current.startsAt).getTime()-3*60*60*1000&&now<=new Date(current.endsAt).getTime()+2*60*60*1000;
+ return <section className="real-panel my-turn"><p className="real-eyebrow">ACOMPANHAMENTO SIMPLES</p><h1>Minha vez</h1><p>Avise que você chegou. A recepção chamará você quando estiver pronta. Esta tela não mostra posição nem previsão de espera.</p>{!current?<p className="real-empty">Você não tem um atendimento próximo.</p>:<article className="real-booking"><h2>{current.serviceName}</h2><p>{when(current.startsAt)} · {current.employeeName||"Profissional a confirmar"}</p>{current.checkedInAt?<p role="status" className="my-turn-confirmed">✓ Chegada confirmada. Aguarde a chamada da recepção.</p>:checkInOpen?<button type="button" className="real-primary" disabled={busy} onClick={()=>onCheckIn(current.id)}>Confirmar minha chegada</button>:<p className="my-turn-note">O botão de chegada aparece perto do horário do atendimento.</p>}</article>}<button type="button" className="real-secondary" onClick={()=>{window.location.hash="#/app/agenda";window.dispatchEvent(new HashChangeEvent("hashchange"));}}>Ver meus agendamentos</button></section>;
 }
 function Records({list}:{list:{id:string;title:string;subtitle:string}[]}){
   if(!list.length)return <p className="real-empty">Nenhum registro. Cadastre o primeiro.</p>;
