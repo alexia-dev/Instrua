@@ -110,6 +110,21 @@ public class PatientBookingController {
         return new BookingResponse(AppointmentController.AppointmentResponse.from(saved),policy!=null,policy==null?null:String.valueOf(policy.get("policy_text")),policy==null?null:(Integer)policy.get("cancellation_deadline_minutes"));
     }
 
+    @PostMapping("/me/appointments/{appointmentId}/check-in")
+    @Transactional
+    public CheckInResponse checkIn(@PathVariable UUID appointmentId) {
+        User user=currentUser.get();
+        Appointment appointment=appointments.findByIdAndPatientUserId(appointmentId,user.getId())
+            .orElseThrow(() -> new NotFoundException("Agendamento não encontrado."));
+        if(appointment.getStatus()==AppointmentStatus.CANCELLED || appointment.getStatus()==AppointmentStatus.COMPLETED || appointment.getStatus()==AppointmentStatus.NO_SHOW)
+            throw new BusinessException("Este atendimento não está aberto para confirmar chegada.");
+        Instant now=Instant.now();
+        if(now.isBefore(appointment.getStartsAt().minus(3, ChronoUnit.HOURS)) || now.isAfter(appointment.getEndsAt().plus(2, ChronoUnit.HOURS)))
+            throw new BusinessException("A confirmação de chegada fica disponível perto do horário do atendimento.");
+        appointment.checkIn(now);
+        return new CheckInResponse(appointment.getId(),appointment.getCheckedInAt());
+    }
+
     @PostMapping("/me/appointments/{appointmentId}/cancel")
     @Transactional
     public CancellationResponse cancel(@PathVariable UUID appointmentId, @Valid @RequestBody CancellationRequest request) throws JsonProcessingException {
@@ -146,6 +161,6 @@ public class PatientBookingController {
 
     public record BookingRequest(@NotNull UUID serviceId, UUID employeeId, @NotNull @Future Instant startsAt, @Size(max=2000) String notes, UUID cancellationPolicyId, Boolean policyAccepted) { }
     public record BookingResponse(AppointmentController.AppointmentResponse appointment, boolean cancellationPolicyAccepted, String policyText, Integer cancellationDeadlineMinutes) { }
-    public record CancellationRequest(@jakarta.validation.constraints.NotBlank @Size(max=1000) String reason, Boolean confirmPotentialFee) { }
+    public record CheckInResponse(UUID appointmentId, Instant checkedInAt) { }\n    public record CancellationRequest(@jakarta.validation.constraints.NotBlank @Size(max=1000) String reason, Boolean confirmPotentialFee) { }
     public record CancellationResponse(UUID appointmentId, AppointmentStatus status, BigDecimal feeAssessment, boolean lateCancellation, String paymentStatus, String notice) { }
 }
