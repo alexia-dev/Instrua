@@ -41,7 +41,8 @@ export interface Appointment {
   status: AppointmentStatus;
   confirmationStatus: string;
   notes: string | null;
-  cancellationReason: string | null;\n  checkedInAt?: string | null;
+  cancellationReason: string | null;
+  checkedInAt?: string | null;
 }
 export interface CatalogCompany {
   id: string; name: string; slug: string; timezone: string;
