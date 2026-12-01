@@ -79,3 +79,13 @@ body{color:#263125}
 .kiosk-help{padding:18px 22px;border-left:6px solid #69704b;background:#e9ecdf;border-radius:10px}
 .instrua-kiosk footer{font-size:.95rem;color:#4e594a;text-align:center}
 @media(max-width:700px){.instrua-kiosk{padding:16px}.kiosk-card{grid-template-columns:1fr}.kiosk-qr{width:min(100%,310px)}}
+
+.real-totem-link{width:100%;min-height:54px;margin-top:14px;display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid #414a35;border-radius:12px;background:#fff;color:#263125;font-weight:800;text-align:left}
+.real-totem-link:hover{background:#e9ecdf}
+.my-turn{max-width:760px;margin:18px auto;padding:clamp(24px,5vw,48px)}
+.my-turn .real-booking{margin:22px 0}
+.my-turn-confirmed{padding:16px;border:2px solid #526b3b;border-radius:12px;background:#edf2e7;color:#24391e;font-weight:800}
+.my-turn-note{padding:15px;border-radius:12px;background:#f2f0e8;color:#404b3c}
+[data-instrua-contrast="high"] :where(body,.real-app,.real-panel,.real-booking,.real-tabs button,.ins-personal-nav button,.real-app input,.real-app select,.real-app textarea){color:#111!important;background-color:#fff!important;border-color:#111!important}
+[data-instrua-contrast="high"] :where(.real-primary,.real-tabs button.selected){color:#fff!important;background-color:#111!important;border-color:#111!important}
+[data-instrua-contrast="high"] :where(.real-small,.real-empty,.real-workspace-caption,.real-status){color:#111!important}
