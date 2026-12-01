@@ -49,7 +49,7 @@ public class AppointmentController {
     public record AppointmentRequest(@NotNull UUID clientId, UUID employeeId, @NotNull UUID serviceId, @NotNull @Future Instant startsAt, String notes) { }
     public record StatusRequest(@NotNull AppointmentStatus status, String reason) { }
     public record AppointmentResponse(UUID id, UUID clientId, String clientName, UUID employeeId, String employeeName, UUID serviceId, String serviceName,
-                                      Instant startsAt, Instant endsAt, AppointmentStatus status, ConfirmationStatus confirmationStatus, String notes, String cancellationReason) {
-        static AppointmentResponse from(Appointment a) { return new AppointmentResponse(a.getId(), a.getClient().getId(), a.getClient().getName(), a.getEmployee() == null ? null : a.getEmployee().getId(), a.getEmployee() == null ? null : a.getEmployee().getName(), a.getServiceOffering().getId(), a.getServiceOffering().getName(), a.getStartsAt(), a.getEndsAt(), a.getStatus(), a.getConfirmationStatus(), a.getNotes(), a.getCancellationReason()); }
+                                      Instant startsAt, Instant endsAt, AppointmentStatus status, ConfirmationStatus confirmationStatus, String notes, String cancellationReason, Instant checkedInAt) {
+        static AppointmentResponse from(Appointment a) { return new AppointmentResponse(a.getId(), a.getClient().getId(), a.getClient().getName(), a.getEmployee() == null ? null : a.getEmployee().getId(), a.getEmployee() == null ? null : a.getEmployee().getName(), a.getServiceOffering().getId(), a.getServiceOffering().getName(), a.getStartsAt(), a.getEndsAt(), a.getStatus(), a.getConfirmationStatus(), a.getNotes(), a.getCancellationReason(), a.getCheckedInAt()); }
     }
 }
