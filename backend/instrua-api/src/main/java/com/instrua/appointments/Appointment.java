@@ -34,7 +34,7 @@ public class Appointment extends BaseEntity {
     @Enumerated(EnumType.STRING) @Column(nullable = false) private AppointmentStatus status = AppointmentStatus.SCHEDULED;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private ConfirmationStatus confirmationStatus = ConfirmationStatus.PENDING;
     @Column(length = 2000) private String notes;
-    private String cancellationReason;
+    private String cancellationReason;\n    @Column(name = "checked_in_at") private Instant checkedInAt;
 
     protected Appointment() { }
     public Appointment(Company company, Client client, Employee employee, ServiceOffering serviceOffering, Instant startsAt, Instant endsAt, String notes) {
@@ -54,7 +54,7 @@ public class Appointment extends BaseEntity {
     public AppointmentStatus getStatus() { return status; }
     public ConfirmationStatus getConfirmationStatus() { return confirmationStatus; }
     public String getNotes() { return notes; }
-    public String getCancellationReason() { return cancellationReason; }
+    public String getCancellationReason() { return cancellationReason; }\n    public Instant getCheckedInAt() { return checkedInAt; }\n    public void checkIn(Instant at) { if (this.checkedInAt == null) this.checkedInAt = at; }
     public void changeStatus(AppointmentStatus status, String cancellationReason) {
         this.status = status;
         if (status == AppointmentStatus.CONFIRMED) this.confirmationStatus = ConfirmationStatus.CONFIRMED;
