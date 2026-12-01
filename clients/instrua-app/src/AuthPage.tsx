@@ -12,9 +12,9 @@ const personLabel=(role:string)=>({
 
 function Icon({name}:{name:string}){return <span aria-hidden="true" className="ioa-icon material-symbols-outlined">{name}</span>}
 
-export default function AuthPage({mode,form,setForm,onSubmit,onNavigate,busy,apiAvailable}:{
+export default function AuthPage({mode,form,setForm,onSubmit,onNavigate,busy,apiAvailable,error}:{
  mode:AuthMode;form:AuthFormData;setForm:Dispatch<SetStateAction<AuthFormData>>;
- onSubmit:(e:FormEvent<HTMLFormElement>)=>void;onNavigate:(route:string)=>void;busy:boolean;apiAvailable:boolean;
+ onSubmit:(e:FormEvent<HTMLFormElement>)=>void;onNavigate:(route:string)=>void;busy:boolean;apiAvailable:boolean;error:string;
 }){
  const [showPassword,setShowPassword]=useState(false);
  const isLogin=mode==="login",isCompany=mode==="empresa";
@@ -32,7 +32,9 @@ export default function AuthPage({mode,form,setForm,onSubmit,onNavigate,busy,api
       {isCompany&&<><label>Nome do estabelecimento<input type="text" required maxLength={255} placeholder="Seu consultório, empresa ou espaço" value={form.companyName} onChange={e=>setForm({...form,companyName:e.target.value})}/></label><label>Identificador do estabelecimento<input type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Use letras minúsculas, números e hífens" placeholder="meu-espaco" value={form.slug} onChange={e=>setForm({...form,slug:e.target.value.toLowerCase()})}/><small>Este identificador faz parte da URL do seu estabelecimento.</small></label></>}
       <label>E-mail pessoal ou profissional<div className="ioa-input-icon"><Icon name="alternate_email"/><input type="email" autoComplete="email" required maxLength={255} placeholder="nome@exemplo.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></div></label>
       <label>Senha de acesso<div className="ioa-input-icon"><Icon name="lock_open"/><input type={showPassword?"text":"password"} autoComplete={isLogin?"current-password":"new-password"} required minLength={isLogin?1:8} placeholder={isLogin?"Digite sua senha":"Crie uma senha de pelo menos 8 caracteres"} value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/><button className="ioa-toggle-pass" type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Ocultar senha":"Mostrar senha"}><Icon name={showPassword?"visibility_off":"visibility"}/></button></div></label>
-      <button className="ioa-submit" type="submit" disabled={busy||!apiAvailable}>{busy?"Conectando com segurança…":isLogin?"Entrar na minha conta":isCompany?"Criar estabelecimento":"Criar minha conta"} <Icon name="arrow_forward"/></button>
+      <button className="ioa-submit" type="submit" disabled={busy||!apiAvailable}>{busy?"Conectando… aguarde":isLogin?"Entrar na minha conta":isCompany?"Criar estabelecimento":"Criar minha conta"} <Icon name="arrow_forward"/></button>
+      {busy&&<p className="ioa-status-note" role="status" aria-live="polite">A API pode estar iniciando após um período sem uso. Aguarde a resposta.</p>}
+      {error&&<p className="ioa-alert" role="alert" aria-live="assertive">{error}</p>}
       {!apiAvailable&&<p className="ioa-alert" role="alert">A API de cadastro está indisponível no momento.</p>}
      </form>
      <div className="ioa-login-foot">{isLogin?<><span>É sua primeira vez?</span><button type="button" onClick={()=>onNavigate("/cadastro/pessoa")}>Criar conta pessoal</button><button type="button" onClick={()=>onNavigate("/cadastro/empresa")}>Cadastrar estabelecimento</button></>:<><span>Já tem uma conta?</span><button type="button" onClick={()=>onNavigate("/entrar")}>Entrar com meu e-mail <Icon name="arrow_forward"/></button></>}</div>

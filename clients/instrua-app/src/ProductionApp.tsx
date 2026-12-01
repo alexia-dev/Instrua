@@ -243,7 +243,7 @@ export default function ProductionApp() {
 
       {!session && (
         route==="/entrar"||route==="/cadastro/empresa"||route==="/cadastro/pessoa"||route.startsWith("/app")?
-        <AuthPage mode={mode} form={authForm} setForm={setAuthForm} onSubmit={authenticate} onNavigate={navigate} busy={busy} apiAvailable={!!API_URL}/>:
+        <AuthPage mode={mode} form={authForm} setForm={setAuthForm} onSubmit={authenticate} onNavigate={navigate} busy={busy} apiAvailable={!!API_URL} error={error}/>:
         <SiteHome onNavigate={navigate}/>
       )}
 
