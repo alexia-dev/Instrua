@@ -11,6 +11,7 @@ import ClinicalWorkspace from "./ClinicalWorkspace";
 import BusinessOverviewExtras from "./BusinessOverviewExtras";
 import { api, API_URL, type Appointment, type AppointmentStatus, type CatalogCompany, type CancellationPolicy, type Client, type Company, type Professional, type Service, type Session } from "./production-api";
 import "./production.css";
+import KioskCheckIn from "./KioskCheckIn";
 
 type Tab = string;
 type WorkspaceRole={companyId:string;role:string;employeeId:string|null};
@@ -57,11 +58,11 @@ export default function ProductionApp() {
   const [catalog,setCatalog]=useState<CatalogCompany[]>([]);
   const [ownAppointments,setOwnAppointments]=useState<Appointment[]>([]);
   const [tab,setTab]=useState<Tab>("painel");
-  const [patientArea,setPatientArea]=useState<"inicio"|"agenda"|"buscar"|"oportunidades"|"eventos"|"comunidade"|"calendario"|"convites"|"modulos"|"configuracoes">("inicio");
+  const [patientArea,setPatientArea]=useState<"inicio"|"agenda"|"buscar"|"oportunidades"|"eventos"|"comunidade"|"calendario"|"convites"|"modulos"|"configuracoes"|"minha-vez">("inicio");
   // Dedicated routes: browser back/forward also navigates the personal workspace.
   useEffect(()=>{
     const next=route.startsWith("/app/")?route.slice(5):"";
-    const pages=["inicio","agenda","buscar","oportunidades","eventos","comunidade","calendario","convites","modulos","configuracoes"];
+    const pages=["inicio","agenda","buscar","oportunidades","eventos","comunidade","calendario","convites","modulos","configuracoes","minha-vez"];
     if(pages.includes(next))setPatientArea(next as typeof patientArea);
   },[route]);
   const [error,setError]=useState("");
@@ -106,7 +107,7 @@ export default function ProductionApp() {
         const data=await api<{authentication:Session;company:Company}>("/auth/register",undefined,"POST",{ownerName:authForm.name.trim(),email:authForm.email.trim(),password:authForm.password,companyName:authForm.companyName.trim(),companySlug:authForm.slug.trim().toLowerCase(),companyEmail:authForm.email.trim(),timezone:"America/Sao_Paulo"});
         account=data.authentication;setCompanies([data.company]);setSelected(data.company.id);
       }
-      setAuthForm(f=>({...f,password:""}));setWorkspacesLoaded(false);setContextChooserOpen(true);setSession(account);setWorkspaceMode("personal");navigate("/app");setTab("painel");setPatientArea("inicio");setSuccess("Conta conectada ao Instrua.");
+      setAuthForm(f=>({...f,password:""}));setWorkspacesLoaded(false);setContextChooserOpen(true);setSession(account);setWorkspaceMode("personal");if(route.startsWith("/app/"))sessionStorage.setItem("instrua-after-context",route);navigate("/app");setTab("painel");setPatientArea("inicio");setSuccess("Conta conectada ao Instrua.");
     }catch(e){setError(message(e));}finally{setBusy(false);}
   }
   useEffect(()=>{
@@ -138,7 +139,7 @@ export default function ProductionApp() {
     if(mode==="work"&&!companyId)return;
     if(companyId)setSelected(companyId);
     setWorkspaceMode(mode);setContextChooserOpen(false);
-    setTab("painel");setPatientArea("inicio");clearMessages();navigate("/app");
+    setTab("painel");setPatientArea("inicio");clearMessages();const returnTo=mode==="personal"?sessionStorage.getItem("instrua-after-context"):"";sessionStorage.removeItem("instrua-after-context");navigate(returnTo||"/app");
   }
   useEffect(()=>{
     if(!session)return;let active=true;
@@ -233,10 +234,11 @@ export default function ProductionApp() {
     try{await api("/me/invitations/"+encodeURIComponent(acceptCode.trim())+"/accept",session.accessToken,"POST");setAcceptCode("");window.history.replaceState(null,"",window.location.pathname);setWorkspaceMode("work");setRevision(v=>v+1);setSuccess("Você agora faz parte da equipe. Acesso atualizado.");}
     catch(err){setError(message(err));}finally{setBusy(false);}
   }
-  return <div className="real-app">
+  if(route==="/totem")return <KioskCheckIn/>;
+  return <div className="real-app"><a className="a11y-skip-link" href="#main-content">Pular para o conteúdo principal</a>
     {session&&!contextChooserOpen&&<header className="real-header"><div className="real-brand"><img src="/brand-icon.svg" className="real-mark-image" alt="" /><div><strong>instrua</strong><small>Kiyubi Technologies</small></div></div>
       {session?<div className="real-header-actions"><span>{session.name}</span><button type="button" className="real-secondary" onClick={()=>setContextChooserOpen(true)}>↔ Trocar perfil{canWork?" ou estabelecimento":""}</button>{isPatient&&<button type="button" className="real-secondary" onClick={()=>setPatientArea(v=>v==="configuracoes"?"inicio":"configuracoes")}>{patientArea==="configuracoes"?"Meu início":"⚙ Configurações"}</button>}<button className="real-secondary" onClick={logout}>Sair</button></div>:<small>Agenda e gestão conectadas</small>}</header>}
-    <main className={session&&!contextChooserOpen?"real-container":"real-public-main"}>
+    <main id="main-content" className={session&&!contextChooserOpen?"real-container":"real-public-main"}>
       {error&&<p role="alert" className="real-alert real-error">{error}<button type="button" aria-label="Fechar aviso" onClick={()=>setError("")}>×</button></p>}
       {success&&<p role="status" className="real-alert real-success">{success}<button type="button" aria-label="Fechar aviso" onClick={()=>setSuccess("")}>×</button></p>}
       {!API_URL&&<p role="alert" className="real-alert real-error">API não configurada. Defina VITE_INSTRUA_API_URL para habilitar o ambiente real. Nenhum dado fictício será usado.</p>}
@@ -323,7 +325,7 @@ export default function ProductionApp() {
             ["inicio","⌂","Início"],["agenda","▦","Agendamentos"],["buscar","⌕","Encontrar"],
             ["oportunidades","✧","Oportunidades"],["eventos","▤","Eventos"],["comunidade","♡","Social"],
             ["calendario","◷","Calendário"],["convites","♧","Convites"],["modulos","✳","Módulos"],
-            ["configuracoes","⚙","Ajustes"]
+            ["configuracoes","⚙","Ajustes"],["minha-vez","✓","Minha vez"]
           ] as [typeof patientArea,string,string][]).map(([key,icon,label])=>
             <button key={key} type="button" className={patientArea===key?"active":""} aria-current={patientArea===key?"page":undefined}
               onClick={()=>{setPatientArea(key);clearMessages();window.location.hash="#/app/"+key;}}>
@@ -331,6 +333,7 @@ export default function ProductionApp() {
             </button>
           )}
         </nav>
+        {patientArea==="minha-vez"&&<MyTurn appointments={ownAppointments} busy={busy} onCheckIn={async(id)=>{if(!session)return;await commit(()=>api<Appointment>("/me/appointments/"+id+"/check-in",session.accessToken,"POST"),"Chegada confirmada. A recepção chamará você quando for sua vez.");}}/>}
         {patientArea==="inicio"&&<PersonalDashboardOrganic session={session} appointments={ownAppointments} onOpen={next=>{setPatientArea(next);clearMessages();window.location.hash="#/app/"+next;}}/>}
         {(["oportunidades","eventos","comunidade"] as string[]).includes(patientArea)&&
           <InstruaHome
@@ -380,6 +383,10 @@ export default function ProductionApp() {
   </div>;
 }
 
+function MyTurn({appointments,busy,onCheckIn}:{appointments:Appointment[];busy:boolean;onCheckIn:(id:string)=>void}){
+ const current=appointments.filter(a=>a.status==="SCHEDULED"||a.status==="CONFIRMED").sort((a,b)=>a.startsAt.localeCompare(b.startsAt))[0];
+ return <section className="real-panel my-turn"><p className="real-eyebrow">ACOMPANHAMENTO SIMPLES</p><h1>Minha vez</h1><p>Confirme sua chegada. A recepção vai chamar você quando estiver pronta.</p>{!current?<p className="real-empty">Você não tem um atendimento próximo.</p>:<article className="real-booking"><h2>{current.serviceName}</h2><p>{when(current.startsAt)} · {current.employeeName||"Profissional a confirmar"}</p>{current.checkedInAt?<p role="status" className="my-turn-confirmed">✓ Chegada confirmada. Aguarde a chamada da recepção.</p>:<button type="button" className="real-primary" disabled={busy} onClick={()=>onCheckIn(current.id)}>Confirmar minha chegada</button>}</article>}<button type="button" className="real-secondary" onClick={()=>{window.location.hash="#/app/agenda";window.dispatchEvent(new HashChangeEvent("hashchange"));}}>Ver meus agendamentos</button></section>;
+}
 function Records({list}:{list:{id:string;title:string;subtitle:string}[]}){
   if(!list.length)return <p className="real-empty">Nenhum registro. Cadastre o primeiro.</p>;
   return <ul className="real-records">{list.map(item=><li key={item.id}><strong>{item.title}</strong><small>{item.subtitle}</small></li>)}</ul>;
