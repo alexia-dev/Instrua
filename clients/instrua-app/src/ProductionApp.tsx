@@ -325,7 +325,7 @@ export default function ProductionApp() {
             ["inicio","⌂","Início"],["agenda","▦","Agendamentos"],["buscar","⌕","Encontrar"],
             ["oportunidades","✧","Oportunidades"],["eventos","▤","Eventos"],["comunidade","♡","Social"],
             ["calendario","◷","Calendário"],["convites","♧","Convites"],["modulos","✳","Módulos"],
-            ["configuracoes","⚙","Ajustes"],["minha-vez","✓","Minha vez"],["minha-vez","✓","Minha vez"]
+            ["configuracoes","⚙","Ajustes"],["minha-vez","✓","Minha vez"]
           ] as [typeof patientArea,string,string][]).map(([key,icon,label])=>
             <button key={key} type="button" className={patientArea===key?"active":""} aria-current={patientArea===key?"page":undefined}
               onClick={()=>{setPatientArea(key);clearMessages();window.location.hash="#/app/"+key;}}>
