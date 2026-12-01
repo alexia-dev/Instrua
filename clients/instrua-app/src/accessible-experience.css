@@ -27,7 +27,9 @@ body{color:#263125}
 .real-stats>div,.real-stats>div:nth-child(even){border-radius:16px;background:#fffefa;border-color:#bfc5b6;box-shadow:none}
 .real-stats span{font-size:1rem;color:#424d3e}
 .real-stats b{font-size:2.2rem;font-family:inherit;font-weight:800}
-.real-workspace-layout{gap:20px}\n/* Keep the first level calm; every feature remains grouped in the Modules hub. */\n.real-sidebar-module-group{display:none}
+.real-workspace-layout{gap:20px}
+/* Keep the first level calm; every feature remains grouped in the Modules hub. */
+.real-sidebar-module-group{display:none}
 .real-tabs{scrollbar-width:auto}
 .real-tabs button{border-radius:12px}
 .real-sidebar-module-label,.real-sidebar-cluster-title{font-size:.92rem}
