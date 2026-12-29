@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('instruaApi',{request:p=>ipcRenderer.invoke('api:request',p)});

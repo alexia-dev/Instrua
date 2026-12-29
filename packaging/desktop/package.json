@@ -1,0 +1,29 @@
+{
+  "name": "instrua",
+  "version": "1.0.0",
+  "description": "Instrua clinical client",
+  "author": "Alexia Mendes",
+  "main": "main.cjs",
+  "private": true,
+  "devDependencies": {
+    "electron": "39.0.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.kiyubi.instrua",
+    "productName": "Instrua",
+    "files": [
+      "main.cjs",
+      "site/**/*",
+      "preload.cjs"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
