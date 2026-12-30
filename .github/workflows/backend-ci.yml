@@ -5,7 +5,7 @@ on:
       - 'backend/instrua-api/**'
       - '.github/workflows/backend-ci.yml'
   push:
-    branches: [main, feat/instrua-backend-foundation]
+    branches: [main, feat/instrua-backend-foundation, qa/tenant-login-20261230]
     paths:
       - 'backend/instrua-api/**'
       - '.github/workflows/backend-ci.yml'
